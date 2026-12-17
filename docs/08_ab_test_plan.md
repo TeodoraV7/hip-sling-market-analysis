@@ -13,7 +13,7 @@
 ## 1. Purpose
 
 Phase 1 (survey, n = 99) triggered the kill criterion: QIR 7% against a 10% floor, failing on price rather than on
-interest ([`07_website_inputs.md`](07_website_inputs.md)). Phase 2 continues as an explicit follow-up test: can
+interest ([`07_website_inputs.md`](https://github.com/TeodoraV7/nomad-web/blob/main/docs/07_website_inputs.md), website repo). Phase 2 continues as an explicit follow-up test: can
 positioning lift qualified intent in real behaviour?
 
 This plan covers the first two steps of phase 2: a soft launch and a hero-message A/B test. The A/B result decides which
