@@ -27,7 +27,7 @@ break-even point.
 | 1. Soft launch | Current site (A) | A/A: `A1` vs `A2`, identical | Baseline, traffic estimate, bug fixing, tracking check |
 | 2. A/B test | A or B | `A` vs `B` | Which hero message drives more waitlist signups |
 
-Phase 1 has two windows, a technical run and a baseline window (section 6). Only the baseline window feeds v2.
+**Calendar:** soft launch from 2026-12-21; A/B test from 2027-01-08, after v2 is committed (section 6).
 
 ## 3. Hypothesis (phase 2)
 
@@ -66,8 +66,9 @@ Excluded from the primary analysis:
 - Internal traffic (`is_internal = true`).
 - Visitors without analytics consent (not enrolled). See D1.
 - Survey traffic (`utm_source = survey`). Reported as a separate segment; their signups count toward total waitlist size.
-- In phase 1: visitors first seen during the technical run (`first_seen_at` before 2027-01-08). Reported with the
-  technical run; their signups count toward total waitlist size.
+- Portfolio traffic (`utm_campaign = portfolio`, first touch): posts aimed at the professional network (LinkedIn, tech
+  communities), whose visitors are mostly not parents of young children. Reported as a separate segment; their signups
+  count toward total waitlist size.
 - In phase 2: visitors first seen during the soft launch (`first_seen_at` before the phase 2 start).
 - Duplicate emails: only the first signup counts.
 
@@ -75,32 +76,36 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 
 ## 6. Phase 1: soft launch
 
-- **Experiment:** `soft_launch_aa_v1`, variants `A1` / `A2`; both render the current site. Assignment runs from the
-  first day of the technical run; only the analysis windows differ.
+- **Experiment:** `soft_launch_aa_v1`, variants `A1` / `A2`; both render the current site.
 - **Calendar** (fixed before launch):
 
-| Window | Dates | Purpose | Feeds v2 |
-|---|---|---|---|
-| Technical run | 2026-12-21 → 2027-01-07 | Site live; bug fixing, tracking and pipeline checks | No. Reported descriptively |
-| Baseline window | 2027-01-08 → exit criteria met (hard stop 2027-01-21) | Baseline, traffic estimate, A/A check | Yes |
+| Step | Date |
+|---|---|
+| Soft launch starts; site shared on the planned channels | 2026-12-21 or 2026-12-22 |
+| Earliest end (7 full days) | 2026-12-28 |
+| Hard stop (14 days) | 2027-01-04 at the latest |
+| v2 committed | before 2027-01-08 |
+| A/B test starts | 2027-01-08 |
 
-- **Why two windows:** the technical run covers Christmas and New Year in Spain (to 6 January) and Orthodox Christmas in
-  Serbia (7 January). Holiday traffic and attention are not representative of a normal week, so they would bias the
-  baseline that sets the phase 2 sample size.
-- **Technical run traffic:** no survey email and no planned channel posts. Incidental traffic is allowed and recorded.
-- **Exit criteria** (all must hold; counted in the baseline window only):
-  - ≥ 300 enrolled visitors first seen in the baseline window who are neither survey nor internal traffic.
-  - ≥ 7 full days (one weekly cycle). Hard stop at 14 days (2027-01-21).
+- **Known limitation: holidays.** The soft launch runs over Christmas and New Year (Spain to 6 January, Serbia to
+  7 January), so its traffic may differ from a normal January week. Mitigations:
+  - The baseline used for the sample size is the lower bound of the 95% Wilson CI, not the point estimate (section 7).
+  - The A/B test compares A and B over the same days, so the holidays do not bias its verdict.
+  - Exploratory check: the soft-launch baseline is compared with the signup rate of arm A in the first 7 days of
+    phase 2, and the difference is reported.
+- **Exit criteria** (all must hold):
+  - ≥ 300 enrolled visitors who are not survey, portfolio or internal traffic.
+  - ≥ 7 full days (one weekly cycle). Hard stop at 14 days.
   - No open critical bugs.
   - Data verified end to end (Supabase → BigQuery).
 - **Why 300:** single-proportion precision, n = z² · p(1 − p) / E². With p = 0.10, E = 0.034 and z = 1.96, n ≈ 300.
-- **A/A check:** sample ratio between `A1` and `A2` in the baseline window. The difference in signup rate is expected
-  to be inconclusive (diagnostic only; small n).
+- **A/A check:** sample ratio between `A1` and `A2`. The difference in signup rate is expected to be inconclusive
+  (diagnostic only; small n).
 - **Outputs (go into v2):** baseline signup rate with a 95% Wilson CI; consent rate; daily traffic by source; bug log.
-  Technical-run figures are reported beside them, labelled descriptive.
-- **Traffic plan:** the 50 survey respondents who left an email (of 63 with launch opt-in) get a launch email in the
-  first week of the baseline window, provided the survey consent text covers launch updates. Only as many other channels
-  as needed to reach 300 visitors go into the baseline window; the remaining warm channels are saved for phase 2.
+- **Traffic plan:** the 50 survey respondents who left an email (of 63 with launch opt-in) get a launch email in week 1,
+  provided the survey consent text covers launch updates. Only as many other channels as needed to reach 300 visitors
+  go into the soft launch; the remaining warm channels are saved for phase 2. Every post to the professional network
+  carries `utm_campaign=portfolio`.
 
 ## 7. Phase 2: sample size
 
@@ -108,7 +113,7 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 
 | Parameter | Value | Note |
 |---|---|---|
-| Baseline (p_A) | Lower bound of the 95% Wilson CI from the soft launch baseline window | Launch week has the warmest traffic, so the point estimate is likely too high |
+| Baseline (p_A) | Lower bound of the 95% Wilson CI from the soft launch | Launch week has the warmest traffic, and the soft launch runs over the holidays, so the point estimate is likely too high |
 | MDE | +30% to +50% relative | At a 10% baseline: +3 to +5 pp. Final value in v2 |
 | Confidence (1 − α) | 95%, z = 1.96 | 90% is acceptable (hero copy is cheap to reverse); default 95% |
 | Power (1 − β) | 80%, z = 0.84 | |
