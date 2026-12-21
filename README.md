@@ -56,3 +56,8 @@ The end goal is twofold:
 | [`sql/marts/`](sql/marts) | BigQuery views: `intermediate` → `marts` (competitor product mart, survey respondent profile, target customers, importance vs. satisfaction) |
 | [`sql/monitoring/soft_launch_monitoring.sql`](sql/monitoring/soft_launch_monitoring.sql) | Supabase queries for monitoring the soft launch: exit criterion (≥ 300 visitors), A/A sample ratio check, daily and per-source traffic, consent rate, data quality |
 | [`data/raw/`](data/raw) | Public raw data only (competitor benchmark CSV); survey data is never committed |
+
+## 🔒 Privacy
+
+- Survey contacts with launch consent were exported from BigQuery `staging` straight into Brevo.
+- No email list or export query is in the repo or in notebook output; the local CSV was deleted.
