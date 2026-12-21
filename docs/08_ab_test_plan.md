@@ -81,11 +81,15 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 
 | Step | Date |
 |---|---|
-| Soft launch starts; site shared on the planned channels | 2026-12-21 or 2026-12-22 |
-| Earliest end (7 full days) | 2026-12-28 |
+| Soft launch starts; site shared on the planned channels | 2026-12-22 |
+| Earliest end (7 full days) | 2026-12-28; exit criteria checked on 2026-12-29 |
 | Hard stop (14 days) | 2027-01-04 at the latest |
-| v2 committed | before 2027-01-08 |
-| A/B test starts | 2027-01-08 |
+| v2 committed | before the A/B test starts |
+| A/B test starts | 2027-01-11 |
+
+  The A/B test starts on 2027-01-11 (was 2027-01-08): there is no work time from 2026-12-31 to 2027-01-06, and a
+  Monday start gives full weekly cycles. If the exit criteria are not met by 2026-12-29, the soft launch runs to the
+  hard stop and the A/B start moves later; the new date is recorded in v2.
 
 - **Known limitation: holidays.** The soft launch runs over Christmas and New Year (Spain to 6 January, Serbia to
   7 January), so its traffic may differ from a normal January week. Mitigations:
@@ -93,6 +97,10 @@ Rules are applied symmetrically to all rows and are never edited by hand.
   - The A/B test compares A and B over the same days, so the holidays do not bias its verdict.
   - Exploratory check: the soft-launch baseline is compared with the signup rate of arm A in the first 7 days of
     phase 2, and the difference is reported.
+- **Known limitation: monitoring.** Monitoring runs on 2026-12-22, 2026-12-28 and 2026-12-29 only; there are no checks
+  from 2026-12-23 to 2026-12-27.
+- **Known limitation: GA4 undercounts.** Ad blockers block GA4 requests. The primary metric and SRM come only from
+  Supabase; GA4 is used for secondary metrics.
 - **Exit criteria** (all must hold):
   - ≥ 300 enrolled visitors who are not survey, portfolio or internal traffic.
   - ≥ 7 full days (one weekly cycle). Hard stop at 14 days.
@@ -102,8 +110,10 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 - **A/A check:** sample ratio between `A1` and `A2`. The difference in signup rate is expected to be inconclusive
   (diagnostic only; small n).
 - **Outputs (go into v2):** baseline signup rate with a 95% Wilson CI; consent rate; daily traffic by source; bug log.
-- **Traffic plan:** the 50 survey respondents who left an email (of 63 with launch opt-in) get a launch email in week 1,
-  provided the survey consent text covers launch updates. Only as many other channels as needed to reach 300 visitors
+- **Traffic plan:** the survey launch email goes to 48 contacts (50 exported from `staging`, 48 imported into Brevo).
+  One English email to all, sent 2026-12-22 12:00 CET via Brevo from hello@hipnomad.com, with the link
+  `https://hipnomad.com/?utm_source=survey&utm_medium=email&utm_campaign=soft_launch` (the site redirects to the
+  visitor's language and keeps the UTM). Only as many other channels as needed to reach 300 visitors
   go into the soft launch; the remaining warm channels are saved for phase 2. Every post to the professional network
   carries `utm_campaign=portfolio`.
 
@@ -173,6 +183,8 @@ GA4 → BigQuery daily export (analytics_<property_id>) → secondary metrics
 ```
 
 - BigQuery datasets stay in one location (EU), so GA4 and Supabase data can be joined.
+- Daily monitoring queries live in [`sql/monitoring/soft_launch_monitoring.sql`](../sql/monitoring/soft_launch_monitoring.sql).
+- The GA4 internal-traffic filter is Active since 2026-12-21.
 - Variant assignment can be recomputed from `visitor_id` (FNV-1a, see the [`nomad-web` tracking spec](https://github.com/TeodoraV7/nomad-web/blob/main/docs/soft_launch_tracking_spec.md)) to audit the split.
 
 ## 11. Validation before the A/B test

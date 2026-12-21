@@ -55,3 +55,8 @@ The end goal is twofold:
 | [`sql/intermediate/`](sql/intermediate) | BigQuery views: `staging` → `intermediate` (competitor benchmark) |
 | [`sql/marts/`](sql/marts) | BigQuery views: `intermediate` → `marts` (competitor product mart, survey respondent profile, target customers, importance vs. satisfaction) |
 | [`data/raw/`](data/raw) | Public raw data only (competitor benchmark CSV); survey data is never committed |
+
+## 🔒 Privacy
+
+- Survey contacts with launch consent were exported from BigQuery `staging` straight into Brevo.
+- No email list or export query is in the repo or in notebook output; the local CSV was deleted.
