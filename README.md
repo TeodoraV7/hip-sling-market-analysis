@@ -24,7 +24,7 @@ The end goal is twofold:
 | 2. [Survey Distribution](https://forms.gle/hWkt5NWEuNFu2fj97) | Distribute to target parent audience across the EU; collection closes 2026-11-15 | 🟢 Done |
 | 3. Data Collection & Pipeline | Set up BigQuery for storage, Google Colab (Python) for analysis | 🟢 Done |
 | 4. [Data Analysis](https://datastudio.google.com/reporting/44272850-d075-4697-98b8-b6159b20fe7a) | Analyze demographics, usage patterns, and price sensitivity | 🟢 Done |
-| 5. Landing Page & Live Tests | Build landing page, then test real behaviour in sequence: soft launch (A/A) → hero A/B test → price test → pre-order campaign. See the [phase 2 test plan](docs/08_ab_test_plan.md); soft launch from 2026-12-22 12:00 (Europe/Madrid), hero A/B test from 2027-01-08. Soft launch monitoring queries: [`sql/monitoring/soft_launch_monitoring.sql`](sql/monitoring/soft_launch_monitoring.sql) | 🟡 In Progress |
+| 5. Landing Page & Live Tests | Build landing page, then test real behaviour in sequence: soft launch (A/A) → hero A/B test → price test → pre-order campaign. See the [phase 2 test plan](docs/08_ab_test_plan.md); soft launch from 2026-12-22 10:00 (Europe/Madrid), hero A/B test from 2027-01-11. Soft launch monitoring queries: [`sql/monitoring/soft_launch_monitoring.sql`](sql/monitoring/soft_launch_monitoring.sql) | 🟡 In Progress |
 | 6. Financial & Regulatory Modeling | Model costs with/without EU certification (EN 13209-2:2015, OEKO-TEX 100, REACH, CE); evaluate EU-wide grant funding options | 🟡 In Progress |
 | 7. Final Recommendation & Dashboard | Build Looker Studio dashboard; produce final go/no-go business recommendation document | ⚪ Not Started |
 
