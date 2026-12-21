@@ -27,7 +27,7 @@ break-even point.
 | 1. Soft launch | Current site (A) | A/A: `A1` vs `A2`, identical | Baseline, traffic estimate, bug fixing, tracking check |
 | 2. A/B test | A or B | `A` vs `B` | Which hero message drives more waitlist signups |
 
-**Calendar:** soft launch from 2026-12-21; A/B test from 2027-01-08, after v2 is committed (section 6).
+**Calendar:** soft launch from 2026-12-22 12:00 (Europe/Madrid); A/B test from 2027-01-08, after v2 is committed (section 6).
 
 ## 3. Hypothesis (phase 2)
 
@@ -81,7 +81,7 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 
 | Step | Date |
 |---|---|
-| Soft launch starts; site shared on the planned channels | 2026-12-21 or 2026-12-22 |
+| Soft launch starts; site shared on the planned channels | 2026-12-22 12:00 (Europe/Madrid) |
 | Earliest end (7 full days) | 2026-12-28 |
 | Hard stop (14 days) | 2027-01-04 at the latest |
 | v2 committed | before 2027-01-08 |
