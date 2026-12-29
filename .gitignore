@@ -2,3 +2,9 @@
 # See docs/00_data_architecture.md, section 6 (Privacy).
 data/raw/*
 !data/raw/competitor_benchmark_*.csv
+
+# Local settings and Python files
+.env
+.venv/
+__pycache__/
+.pytest_cache/
