@@ -1,9 +1,11 @@
 """Command line entry point.
 
     python -m pipeline.run load              load Supabase into BigQuery staging
-    python -m pipeline.run load --dry-run    read and check Supabase only, write nothing
+    python -m pipeline.run checks            check the loaded data, add the results to marts
+    python -m pipeline.run load checks       both, as the daily job does
+    python -m pipeline.run load --dry-run    write nothing (load --dry-run needs no Google login)
 
-Exits with 1 when any table fails.
+Exits with 1 when any table or any critical check fails.
 """
 
 import argparse
@@ -13,6 +15,7 @@ import sys
 from dotenv import load_dotenv
 from google.cloud import bigquery
 
+from pipeline.checks import run_checks
 from pipeline.config import PROJECT_ID, REPO_ROOT
 from pipeline.load_supabase import describe_error, run_load
 
@@ -25,7 +28,11 @@ def step_load(dry_run: bool) -> bool:
     return run_load(url, None if dry_run else bigquery.Client(project=PROJECT_ID))
 
 
-STEPS = {"load": step_load}
+def step_checks(dry_run: bool) -> bool:
+    return run_checks(bigquery.Client(project=PROJECT_ID), dry_run)
+
+
+STEPS = {"load": step_load, "checks": step_checks}
 
 
 def main(argv: list[str] | None = None) -> int:
