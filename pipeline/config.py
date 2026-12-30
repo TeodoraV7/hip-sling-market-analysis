@@ -16,7 +16,7 @@ INTERMEDIATE = "intermediate"
 MARTS = "marts"
 CHECKS_TABLE = "pipeline_data_checks"
 # Dataset of the GA4 daily export, analytics_<property_id>. None: the GA4 checks are skipped.
-GA4_DATASET = None
+GA4_DATASET = "analytics_570326280"
 LOAD_LOG_TABLE = "stg_load_log"
 LOADED_AT = "_loaded_at"
 
