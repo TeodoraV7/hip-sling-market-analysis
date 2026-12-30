@@ -53,6 +53,17 @@ settings. Open the run and read the last step.
 Error details are hidden in the public log. To see them, run the same command on your computer. A table that fails to
 load keeps its previous content.
 
+## Update the views
+
+The website views are created from `sql/` by hand, on your computer, after a merge that changes them. The daily job
+only fills the tables under them, so the views are always up to date.
+
+1. Check the SQL. This changes nothing: `python -m pipeline.deploy_views --dry-run`
+2. Create or replace the views: `python -m pipeline.deploy_views`
+
+Before the A/B test starts, write its dates from v2 of the plan into `sql/intermediate/int_site_experiments.sql` and
+run both commands again. Until then no visitor counts as inside the A/B test.
+
 ## Pause and resume
 
 Actions → Daily pipeline → ⋯ → Disable workflow, and Enable workflow to resume. GitHub also disables scheduled
