@@ -67,7 +67,11 @@ class FakeBigQuery:
         table = table_id.split(".")[-1]
         if table not in self.loads:
             raise NotFound(table_id)
-        return SimpleNamespace(name=table, schema=self.loads[table].config.schema)
+        # BigQuery accepts INT64 and BOOL but reports the legacy names
+        legacy = {"INT64": "INTEGER", "BOOL": "BOOLEAN", "FLOAT64": "FLOAT"}
+        return SimpleNamespace(name=table, schema=[
+            SimpleNamespace(name=f.name, field_type=legacy.get(f.field_type, f.field_type))
+            for f in self.loads[table].config.schema])
 
     def list_rows(self, table):
         times = {f.name for f in table.schema if f.field_type == "TIMESTAMP"}
