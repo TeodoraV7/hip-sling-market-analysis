@@ -7,11 +7,13 @@ The database tests need a local server and a checkout of nomad-web, and are skip
 
 import os
 import uuid
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
 import pytest
+from google.api_core.exceptions import NotFound
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
@@ -46,16 +48,42 @@ def database():
 
 
 class FakeBigQuery:
-    """Records load jobs. `short` lists tables that report one row fewer than they were sent."""
+    """Records load jobs and serves them back. `short` lists tables that report one row fewer than
+    they were sent. `ga4_tables` and `answers` ({text in the SQL: rows}) stand in for GA4 and views.
+    """
 
-    def __init__(self, short=()):
+    def __init__(self, short=(), ga4_tables=None, answers=None):
         self.loads = {}
         self.short = short
+        self.ga4_tables = ga4_tables
+        self.answers = answers or {}
 
     def load_table_from_json(self, rows, table_id, job_config):
         table = table_id.split(".")[-1]
         self.loads[table] = SimpleNamespace(rows=rows, table_id=table_id, config=job_config)
         return SimpleNamespace(result=lambda: None, output_rows=len(rows) - (table in self.short))
+
+    def get_table(self, table_id):
+        table = table_id.split(".")[-1]
+        if table not in self.loads:
+            raise NotFound(table_id)
+        return SimpleNamespace(name=table, schema=self.loads[table].config.schema)
+
+    def list_rows(self, table):
+        times = {f.name for f in table.schema if f.field_type == "TIMESTAMP"}
+        for row in self.loads[table.name].rows:
+            yield {k: datetime.fromisoformat(v) if k in times and v else v for k, v in row.items()}
+
+    def list_tables(self, dataset):
+        if self.ga4_tables is None:
+            raise NotFound(dataset)
+        return [SimpleNamespace(table_id=name) for name in self.ga4_tables]
+
+    def query(self, sql, job_config):
+        for text, rows in self.answers.items():
+            if text in sql:
+                return SimpleNamespace(result=lambda: rows)
+        raise NotFound("view")
 
 
 @pytest.fixture

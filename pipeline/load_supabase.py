@@ -54,10 +54,14 @@ def connect(url: str) -> psycopg.Connection:
     return conn
 
 
-def check_columns(spec: TableSpec, actual: list[str]) -> None:
+def check_email_columns(spec: TableSpec, actual: list[str]) -> None:
     emails = [c for c in actual if EMAIL_COLUMN.search(c) and c not in EMAIL_COLUMN_ALLOWED]
     if emails:
         raise LoadAborted("aborted_email", f"email-like column in {spec.source_view}: {emails}")
+
+
+def check_columns(spec: TableSpec, actual: list[str]) -> None:
+    check_email_columns(spec, actual)
     missing = sorted(set(spec.columns) - set(actual))
     unexpected = sorted(set(actual) - set(spec.columns))
     if missing or unexpected:
@@ -109,10 +113,13 @@ def bq_schema(columns: dict[str, str]) -> list[bigquery.SchemaField]:
     return [bigquery.SchemaField(name, type_) for name, type_ in columns.items()]
 
 
-def load_rows(client, table: str, columns: dict[str, str], rows: list[dict], disposition: str) -> int:
+def load_rows(
+    client, table: str, columns: dict[str, str], rows: list[dict], disposition: str,
+    dataset: str = STAGING,
+) -> int:
     job = client.load_table_from_json(
         rows,
-        f"{PROJECT_ID}.{STAGING}.{table}",
+        f"{PROJECT_ID}.{dataset}.{table}",
         job_config=bigquery.LoadJobConfig(
             schema=bq_schema(columns), autodetect=False, write_disposition=disposition),
     )

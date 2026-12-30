@@ -12,10 +12,21 @@ from pathlib import Path
 
 PROJECT_ID = "nomad-503212"
 STAGING = "staging"
+INTERMEDIATE = "intermediate"
+MARTS = "marts"
+CHECKS_TABLE = "pipeline_data_checks"
+# Dataset of the GA4 daily export, analytics_<property_id>. None: the GA4 checks are skipped.
+GA4_DATASET = None
 LOAD_LOG_TABLE = "stg_load_log"
 LOADED_AT = "_loaded_at"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Variants per experiment, in the order of nomad-web src/experiments/config.ts (50/50 split)
+EXPERIMENTS = {
+    "soft_launch_aa_v1": ("A1", "A2"),
+    "hero_message_v1": ("A", "B"),
+}
 
 
 @dataclass(frozen=True)
@@ -119,6 +130,17 @@ LOAD_LOG_COLUMNS = {
     "loaded_rows": "INT64",
     "git_sha": "STRING",
     "status": "STRING",
+}
+
+CHECKS_COLUMNS = {
+    "run_at": "TIMESTAMP",
+    "layer": "STRING",
+    "check_name": "STRING",
+    "severity": "STRING",
+    "status": "STRING",
+    "observed": "STRING",
+    "expected": "STRING",
+    "note": "STRING",
 }
 
 
