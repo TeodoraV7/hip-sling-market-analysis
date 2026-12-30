@@ -24,7 +24,7 @@ from pipeline.config import (
     PROJECT_ID, STAGING, TABLES,
 )
 from pipeline.load_supabase import (
-    LoadAborted, bq_schema, check_email_columns, check_values, describe_error, load_rows,
+    LoadAborted, check_email_columns, check_values, describe_error, load_rows,
 )
 
 MADRID = ZoneInfo("Europe/Madrid")  # time zone of the GA4 property and of the plan
@@ -161,10 +161,15 @@ def row_count(table: str) -> Callable[[Data], Result]:
     return check
 
 
+# get_table reports types by their legacy names, whatever name the load used
+LEGACY_TYPES = {"INTEGER": "INT64", "BOOLEAN": "BOOL", "FLOAT": "FLOAT64"}
+
+
 def schema(spec) -> Callable[[Data], Result]:
     def check(data: Data) -> Result:
-        actual = {f.name: f.field_type for f in data.staging(spec.table)[0]}
-        expected = {f.name: f.field_type for f in bq_schema(spec.columns | {LOADED_AT: "TIMESTAMP"})}
+        actual = {f.name: LEGACY_TYPES.get(f.field_type, f.field_type)
+                  for f in data.staging(spec.table)[0]}
+        expected = spec.columns | {LOADED_AT: "TIMESTAMP"}
         wrong = sorted(name for name in actual.keys() | expected.keys()
                        if actual.get(name) != expected.get(name))
         return Result(not wrong, f"different: {wrong}" if wrong else "as expected", "as expected")
