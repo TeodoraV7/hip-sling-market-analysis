@@ -28,6 +28,7 @@ break-even point.
 | 2. A/B test | A or B | `A` vs `B` | Which hero message drives more waitlist signups |
 
 **Calendar:** soft launch from 2026-12-22 10:00 (Europe/Madrid); A/B test from 2027-01-11, after v2 is committed (section 6).
+**Superseded on 2026-12-30:** the A/B start date is to be defined, 2027-01-18 at the latest (note in section 6).
 
 ## 3. Hypothesis (phase 2)
 
@@ -85,11 +86,18 @@ Rules are applied symmetrically to all rows and are never edited by hand.
 | Earliest end (7 full days) | 2026-12-28; exit criteria checked on 2026-12-29 |
 | Hard stop (14 days) | 2027-01-04 at the latest |
 | v2 committed | before the A/B test starts |
-| A/B test starts | 2027-01-11 |
+| A/B test starts | 2027-01-11 (superseded, see the note of 2026-12-30 below) |
 
   The A/B test starts on 2027-01-11 (was 2027-01-08): there is no work time from 2026-12-31 to 2027-01-06, and a
   Monday start gives full weekly cycles. If the exit criteria are not met by 2026-12-29, the soft launch runs to the
   hard stop and the A/B start moves later; the new date is recorded in v2.
+
+- **Note of 2026-12-30** (added during the soft launch, before any analysis of outcomes): the exit criterion of 300
+  visitors was not met on 2026-12-29. As planned above, the soft launch runs to the hard stop, 2027-01-04 00:00.
+  - The A/B start date is **to be defined** and is recorded in v2. The latest start is **2027-01-18**.
+  - The start does not have to be a Monday. Full weekly cycles come from a duration in whole weeks.
+  - No paid ads run during the soft launch, so it can end below 300 visitors. The baseline is then less precise, and
+    its lower Wilson bound (section 7) lower.
 
 - **Known limitation: holidays.** The soft launch runs over Christmas and New Year (Spain to 6 January, Serbia to
   7 January), so its traffic may differ from a normal January week. Mitigations:
