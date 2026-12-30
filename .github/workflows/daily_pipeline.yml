@@ -1,0 +1,41 @@
+name: Daily pipeline
+
+# Loads the website data into BigQuery and checks it. Setup and operation: docs/pipeline_runbook.md
+
+on:
+  schedule:
+    - cron: "37 10 * * *"  # UTC: 11:37 in Madrid in winter, 12:37 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write  # keyless login to Google Cloud
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  load-and-check:
+    if: github.ref == 'refs/heads/main'  # Google Cloud accepts no other branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to commits: this job holds credentials, and a tag can be moved
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77  # v3.1.0
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      # Logs are public: the pipeline prints counts and check statuses only
+      - run: python -m pipeline.run load checks
+        env:
+          SUPABASE_EXPORT_DB_URL: ${{ secrets.SUPABASE_EXPORT_DB_URL }}
